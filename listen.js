@@ -38,7 +38,8 @@ function langRuns(text, start) {
     if (!t.trim()) { if (runs.length) runs[runs.length - 1].t += t; return; }
     const w = t.toLowerCase().replace(/^[^a-zà-ú]+|[^a-zà-ú-]+$/gi, "");
     let lang = cur;
-    if (w) {
+    if (/[а-яё]/i.test(t)) lang = "ru";
+    else if (w) {
       const isEn = EN_WORDS.has(w), isPt = PT_MARK.test(w) || ptWords().has(w);
       if (PT_MARK.test(w)) lang = "pt"; else if (isEn && !isPt) lang = "en"; else if (isPt && !isEn) lang = "pt"; else if (!isEn && !isPt) lang = "en";
     }
@@ -50,21 +51,22 @@ function langRuns(text, start) {
 // walk the DOM of the lesson and collect {lang, t, el}
 function lessonSegments(root) {
   const segs = [];
-  const push = (lang, t, el) => { t = t.replace(/\s+/g, " "); if (!t.trim() || !/[a-zà-ú0-9]/i.test(t)) return;
+  const push = (lang, t, el) => { t = t.replace(/\s+/g, " "); if (!t.trim() || !/[a-zà-ú0-9а-яё]/i.test(t)) return;
     const last = segs[segs.length - 1]; if (last && last.lang === lang && last.el === el) last.t += (/\s$/.test(last.t) || /^\s/.test(t) ? "" : " ") + t; else segs.push({ lang, t, el }); };
   const blocks = root.querySelectorAll("h2, .explain > p, .explain li, .explain .conj-row, .explain .hook, .explain tr, .words .word");
   blocks.forEach(el => {
     if (el.closest("li") && el.tagName !== "LI" && el !== el.closest("li")) return;
     if (el.classList.contains("word")) {
       const pt = el.querySelector(".body .pt"), en = el.querySelector(".body .en");
-      if (pt) push("pt", pt.textContent + ". ", el); if (en) push("en", en.textContent + ". ", el); return;
+      if (pt) push("pt", pt.textContent + ". ", el); if (en) push(/[а-яё]/i.test(en.textContent) ? "ru" : "en", en.textContent + ". ", el); return;
     }
     if (el.classList.contains("hook") && el.querySelector("p, li")) return;
+    if (el.closest(".ru-only") && el.offsetParent === null) return; // hidden "Trap for Russian speakers" box
     const walk = node => {
       if (node.nodeType === 3) {
         const p = node.parentElement;
         if (p.closest(".pt") || p.closest(".conj-row .pt")) return push("pt", node.textContent, el);
-        if (p.closest(".en, .say")) return push("en", node.textContent, el);
+        if (p.closest(".en, .say")) return push(/[а-яё]/i.test(node.textContent) ? "ru" : "en", node.textContent, el);
         langRuns(node.textContent, segs.length ? segs[segs.length - 1].lang : "en").forEach(r => push(r.lang, r.t, el));
         return;
       }
@@ -79,7 +81,7 @@ let LS = null; // { segs, i, paused }
 function listenStop() { if (LS) { LS.stopped = true; LS = null; } try { speechSynthesis.cancel(); } catch {} document.querySelectorAll(".reading").forEach(e => e.classList.remove("reading")); listenBtn(); }
 function listenBtn() {
   const b = document.getElementById("listenbtn"), s = document.getElementById("listenstop");
-  if (b) b.innerHTML = !LS ? "▶ Listen to the lesson" : LS.paused ? "▶ Continue" : "⏸ Pause";
+  if (b) b.innerHTML = !LS ? "▶ " + T("Listen to the lesson", "Слушать урок") : LS.paused ? "▶ " + T("Continue", "Дальше") : "⏸ " + T("Pause", "Пауза");
   if (s) s.hidden = !LS;
 }
 function listenNext() {
@@ -89,6 +91,9 @@ function listenNext() {
   const sg = LS.segs[LS.i];
   if (sg.el && sg.el.isConnected) { sg.el.classList.add("reading"); if (LS.follow) sg.el.scrollIntoView({ block: "nearest", behavior: "smooth" }); }
   const u = new SpeechSynthesisUtterance(sg.t.trim());
+  // Russian explanations (study language = Русский): Cyrillic text gets a Russian voice
+  const ruV = sg.lang === "ru" ? (speechSynthesis.getVoices().find(v => /^ru/i.test(v.lang)) || null) : undefined;
+  if (ruV !== undefined) { u.lang = "ru-RU"; if (ruV) u.voice = ruV; u.rate = 1; } else
   if (sg.lang === "pt") { u.lang = "pt-PT"; if (voice) u.voice = voice; u.rate = 0.85; } else { u.lang = enVoice ? enVoice.lang : "en-GB"; if (enVoice) u.voice = enVoice; u.rate = 1; }
   const me = LS;
   u.onend = () => { if (LS === me && !me.paused) { me.i++; listenNext(); } };

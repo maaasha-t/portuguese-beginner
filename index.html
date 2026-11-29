@@ -227,6 +227,15 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .ht span { font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hgo { color: var(--muted); font-size: 22px; line-height: 1; }
 .hrev { border-color: var(--bad); }
+.mebtn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
+.lvlbtn { display: flex; align-items: baseline; gap: 10px; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--accent); border-radius: 12px; padding: 10px 14px; color: var(--fg); }
+.lvlbtn b { color: var(--accent); font-size: 16px; } .lvlbtn span { color: var(--muted); font-size: 14px; } .lvlbtn .chev { margin-left: auto; color: var(--accent); }
+.lvlcards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.lvlcard { display: flex; flex-direction: column; gap: 4px; text-align: left; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px; color: var(--fg); }
+.lvlcard b { font-size: 16px; } .lvlcard.on { border: 2px solid var(--accent); background: var(--accent-soft); }
+.wpairs { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; font-size: 14.5px; }
+.wpairs li { background: var(--accent-soft); border-radius: 8px; padding: 3px 9px; }
+.ru-only { display: none; } body.native-ru .ru-only { display: block; }
 .hnext { border-color: var(--accent); background: var(--accent-soft); padding: 12px 14px 12px 10px; }
 .hnext .ht b { white-space: normal; }
 .hnext .bar { margin-top: 8px; }
@@ -288,7 +297,7 @@ mark { background: var(--tram); color: #16203a; border-radius: 3px; padding: 0 2
 .streak svg { width: 18px; height: 18px; fill: none; stroke: #e0672a; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 .streak.done svg { fill: #f2a23a; }
 .segs { display: flex; gap: 6px; background: var(--line); border-radius: 12px; padding: 4px; }
-.segs button { flex: 1; border: 0; border-radius: 9px; padding: 10px; font-weight: 700; background: none; }
+.segs { flex-wrap: wrap; } .segs button { flex: 1 1 auto; min-width: 0; border: 0; border-radius: 9px; padding: 10px; font-weight: 700; background: none; }
 .segs button.on { background: var(--surface); color: var(--accent); }
 .prompt { width: 100%; min-height: 180px; font: 13px/1.4 ui-monospace, Menlo, monospace; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); color: var(--fg); }
 .steps { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 6px; }
@@ -396,17 +405,17 @@ mark { background: var(--tram); color: #16203a; border-radius: 3px; padding: 0 2
 
 <div class="wrap" id="app"></div>
 <div class="gltip" id="gl" hidden></div>
-<script src="extras.js?v=ee07202f68"></script>
-<script src="translations.js?v=ee07202f68"></script>
-<script src="extras2.js?v=ee07202f68"></script>
-<script src="cards.js?v=ee07202f68"></script>
-<script src="formas.js?v=ee07202f68"></script>
-<script src="exame.js?v=ee07202f68"></script>
-<script src="rules.js?v=ee07202f68"></script>
-<script src="palavras_data.js?v=ee07202f68"></script>
-<script src="palavras.js?v=ee07202f68"></script>
-<script src="listen.js?v=ee07202f68"></script>
-<script src="stage2.js?v=ee07202f68"></script>
+<script src="extras.js?v=49c7289d2d"></script>
+<script src="translations.js?v=49c7289d2d"></script>
+<script src="extras2.js?v=49c7289d2d"></script>
+<script src="cards.js?v=49c7289d2d"></script>
+<script src="formas.js?v=49c7289d2d"></script>
+<script src="exame.js?v=49c7289d2d"></script>
+<script src="rules.js?v=49c7289d2d"></script>
+<script src="palavras_data.js?v=49c7289d2d"></script>
+<script src="palavras.js?v=49c7289d2d"></script>
+<script src="listen.js?v=49c7289d2d"></script>
+<script src="stage2.js?v=49c7289d2d"></script>
 
 <script>
 /* ---------- content ---------- */
@@ -2156,7 +2165,7 @@ function showGloss(k, word) {
 // one question object, ready for the quiz screen
 function mk(l, c, q, i, lvl, extra) {
   return { ...q, id: lvl === 2 ? `${l.id}.${c.id}.L2.${i}` : qid(l.id, c.id, i), lvl, from: c.title,
-    task: q.task !== undefined ? q.task : q.pt ? (q.t === "w" ? "Escreva a resposta. Atenção aos acentos." : q.t === "order" ? "" : "Escolha a opção certa.") : q.t === "w" ? (q.say ? "Listen and write." : "Write the answer. Accents matter.") : (q.q.includes("___") ? c.task : ""), hint: c.hint, ...extra };
+    task: q.task !== undefined ? q.task : q.pt ? (q.t === "w" ? "Escreva a resposta. Atenção aos acentos." : q.t === "order" ? "" : "Escolha a opção certa.") : q.t === "w" ? (q.say ? "Listen and write." : "Write the answer. Accents matter.") : (q.q.includes("___") ? c.task : ""), hint: (typeof uiLang === "function" && uiLang() === "ru" && c.ru && c.ru.hint) || c.hint, ...extra };
 }
 const trKey = q => q.replace(/^.*?: “|”$/g, "");
 function filled(q) {
@@ -2271,7 +2280,7 @@ function formasPool(mode, lvl) {
   return out;
 }
 const unitLabel = () => { const u = curUnits().slice().sort((a, b) => a - b); if (!u.length) return "No units"; const ranges = []; let a = u[0], b = u[0];
-  for (const x of u.slice(1).concat([null])) { if (x === b + 1) b = x; else { ranges.push(a === b ? `${a}` : `${a}–${b}`); a = b = x; } } return "Units " + ranges.join(", "); };
+  for (const x of u.slice(1).concat([null])) { if (x === b + 1) b = x; else { ranges.push(a === b ? `${a}` : `${a}–${b}`); a = b = x; } } return T("Units ", "Юниты ") + ranges.join(", "); };
 // Workbook Level 2: word order without the English, just the words
 function noTranslation(q) {
   const m = /[“"]([^”"]+)[”"]/.exec(q.q || ""), en = m ? m[1] : "";
@@ -2330,6 +2339,9 @@ function mergeState(a, b) {
     ["s1", "s2", "s3", "b1", "b2", "b3"].forEach(f => { const v = nw ? nw[f] : Math.max(x[f] || 0, y[f] || 0); if (v !== undefined) m[f] = v; });
     if (x.k || y.k) m.k = 1; const d = [x.d, y.d].filter(Boolean).sort().pop(); if (d) m.d = d; out.words[k] = m; });
   out.days = [...new Set([...(a.days || []), ...(b.days || [])])].sort();
+  const pa = a.profile, pb = b.profile;
+  out.profile = !pa ? pb : !pb ? pa : ((pb.ts || 0) > (pa.ts || 0) ? pb : pa);
+  if (!out.profile) delete out.profile;
   // free writing per unit: keep the later text of each unit
   const xa = a.writes || {}, xb = b.writes || {}; out.writes = {};
   new Set([...Object.keys(xa), ...Object.keys(xb)]).forEach(k => { const x = xa[k], y = xb[k]; out.writes[k] = !x ? y : !y ? x : ((y.d || "") > (x.d || "") ? y : x); });
@@ -2440,22 +2452,28 @@ function keepForReview(q) {
   const c = {}; ["t", "id", "q", "a", "opts", "why", "hint", "task", "sayAfter", "lvl", "noGloss", "from", "unit", "irr", "en", "say"].forEach(k => { if (q[k] !== undefined) c[k] = q[k]; });
   S.mq = S.mq || {}; S.mq[q.id] = c;
 }
+// Study language (profile): "en" or "ru". T(en, ru) picks the text. Native language decides "Trap for Russian speakers" boxes.
+const uiLang = () => (S.profile && S.profile.lang) || "en";
+const T = (en, ru) => uiLang() === "ru" && ru ? ru : en;
+const nativeRu = () => !!(S.profile && S.profile.native === "ru");
 const stageMistakes = () => Object.keys(S.mistakes).filter(id => inStage(unitOfId(id)));
 const mistakeCount = () => stageMistakes().filter(reviewQ).length;
 const icon = { play: `<svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>` };
 // Top bar: ‹ Back to the previous screen (left) and ⌂ Home (right), pinned while scrolling
 function topbar(backTo, backLabel) {
-  const home = view.name !== "home" ? `<button class="homebtn" data-go="home" aria-label="Home">⌂ Home</button>` : "";
+  const home = view.name !== "home" ? `<button class="homebtn" data-go="home" aria-label="Home">⌂ ${T("Home", "Главная")}</button>` : "";
+  const me = view.name !== "profile" ? `<button class="mebtn" data-go="profile" aria-label="${T("My profile", "Мой профиль")}">${(S.profile && S.profile.name ? S.profile.name[0] : "👤")}</button>` : "";
   const stop = backLabel === "Stop";
-  const left = NAV.length ? `<button class="back" data-back>‹ ${stop ? "Stop" : "Back"}</button>`
-    : backTo && view.name !== "home" ? `<button class="back" data-go="${backTo}">‹ ${stop ? "Stop" : "Back"}</button>` : `<span></span>`;
-  return `<div class="topbar">${left}<span class="tright"><span class="voice" id="voice">${voiceNote}</span>${home}</span></div>`;
+  const bl = stop ? T("Stop", "Стоп") : T("Back", "Назад");
+  const left = NAV.length ? `<button class="back" data-back>‹ ${bl}</button>`
+    : backTo && view.name !== "home" ? `<button class="back" data-go="${backTo}">‹ ${bl}</button>` : `<span></span>`;
+  return `<div class="topbar">${left}<span class="tright"><span class="voice" id="voice">${voiceNote}</span>${home}${me}</span></div>`;
 }
 const view = { name: "home" };
 window.addEventListener("scroll", () => { const t = document.querySelector(".topbar"); if (t) t.classList.toggle("scrolled", window.scrollY > 4); }, { passive: true });
 // screen history for Back. Quiz screens are passing states: Back from a quiz returns to where it started.
 const NAV = [], NAV_SKIP = new Set(["quiz", "result", "palq"]);
-function go(name, extra) {
+function go(name, extra) { if (name !== "profile") view.pdraftFor = null;
   if (typeof listenStop === "function" && LS) listenStop();
   if (!NAV_SKIP.has(view.name) && !(name === view.name && !extra)) { NAV.push({ ...view }); if (NAV.length > 50) NAV.shift(); }
   if (name === "home") NAV.length = 0;
@@ -2548,9 +2566,9 @@ function allTopics() {
 }
 const shortDay = d => { const [y, m, dd] = d.split("-"); return `${+dd} ${["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][+m - 1]}`; };
 function statusBlock() {
-  const T = allTopics(), cnt = s => T.filter(t => t.s === s).length;
-  const red = T.filter(t => t.s === "red").sort((a, b) => b.testWrong - a.testWrong || b.wrong10 - a.wrong10 || (b.review || 0) - (a.review || 0) || b.lastWrongIdx - a.lastWrongIdx);
-  const yellow = T.filter(t => t.s === "yellow");
+  const TP = allTopics(), cnt = s => TP.filter(t => t.s === s).length;
+  const red = TP.filter(t => t.s === "red").sort((a, b) => b.testWrong - a.testWrong || b.wrong10 - a.wrong10 || (b.review || 0) - (a.review || 0) || b.lastWrongIdx - a.lastWrongIdx);
+  const yellow = TP.filter(t => t.s === "yellow");
   const tests = (S.tests || []).slice().reverse();
   const lastT = tests[0];
   const anyLog = (S.log || []).length || Object.keys(S.done).length;
@@ -2565,7 +2583,7 @@ function statusBlock() {
   const ready = days.size >= 2 && !red.length;
   const hist = tests.slice(0, 4).map((x, i) => `<div class="thist"><span><h3>${shortDay(x.d)} · ${x.units}</h3><span class="small muted">${x.score >= 50 ? "Passed" : "Not passed"}${x.weak && x.weak.length ? " · weakest: " + x.weak.join(", ") : ""}${tests[i + 1] && tests[i + 1].d === x.d ? " · same day as the one before" : ""}</span></span><span class="tscore" style="color:var(${x.score >= 50 ? "--good" : "--bad"})">${x.score}</span></div>`).join("");
   const units = LESSONS.filter(l => l.id !== "alfabeto" && inStage(l.num)).map(l => {
-    const ts = T.filter(t => t.l === l), n = ts.length, c = s => ts.filter(t => t.s === s).length;
+    const ts = TP.filter(t => t.l === l), n = ts.length, c = s => ts.filter(t => t.s === s).length;
     const any = ts.some(t => t.s !== "none");
     const cls = c("red") ? "bad" : c("yellow") ? "warn" : "";
     const seg = (s, k) => c(s) ? `<i class="${k}" style="width:${c(s) / n * 100}%"></i>` : "";
@@ -2580,13 +2598,13 @@ function statusBlock() {
       <p class="small muted">${ready ? "✓ Ready for the real exam: 2 Testes on different days with 70+, and nothing is red." : "Ready for the real exam when you pass 2 Testes on different days with 70+, and nothing is red."}</p>
       <p class="eyebrow">Units</p>
       <div class="ugrid">${units}</div>
-      <div class="legend"><span><span class="dot" style="background:var(--good)"></span>hard level ✓</span><span><span class="dot" style="background:var(--lite)"></span>easy level ✓</span><span><span class="dot" style="background:var(--warn)"></span>after mistakes</span><span><span class="dot" style="background:var(--bad)"></span>mistakes</span></div>
+      <div class="legend"><span><span class="dot" style="background:var(--good)"></span>${T("hard ✓", "сложно ✓")}</span><span><span class="dot" style="background:var(--lite)"></span>${T("easy ✓", "легко ✓")}</span><span><span class="dot" style="background:var(--warn)"></span>after mistakes</span><span><span class="dot" style="background:var(--bad)"></span>mistakes</span></div>
       <details class="small"><summary class="muted" style="padding:0">How the colours work</summary>
         <ul style="margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:4px">
           <li><b style="color:var(--bad)">Mistakes</b>: 3+ wrong in your last 10 answers on the topic, or 2+ wrong in this week's Testes.</li>
           <li><b style="color:var(--warn)">After mistakes</b>: right again, but only the same day or on the same questions.</li>
-          <li><b style="color:var(--lite)">Easy level ✓</b>: Level 1 with 80%+ right.</li>
-          <li><b style="color:var(--good)">Hard level ✓</b>: Level 2, Workbook or Teste with 80%+ right, on 2 different days, with new questions.</li>
+          <li><b style="color:var(--lite)">Easy ✓</b>: Difficulty 1 with 80%+ right.</li>
+          <li><b style="color:var(--good)">Hard ✓</b>: Difficulty 2, Workbook or Teste with 80%+ right, on 2 different days, with new questions.</li>
         </ul></details>
       <button class="unitchip" data-go="backup">${syncCfg().id ? "Sync on · backup" : "Sync & backup"}</button>
     </div>
@@ -2697,7 +2715,9 @@ function search() {
 
 /* ---------- views ---------- */
 // Units 1–10 / 11–20 switch, shown on Home and on the practice screens
-const stageSegs = () => HAS2 ? `<div class="segs" role="group" aria-label="Part of the book"><button class="${stage() === 1 ? "on" : ""}" data-stage="1">Units 1–10</button><button class="${stage() === 2 ? "on" : ""}" data-stage="2">Units 11–20</button></div>` : "";
+// A1 · Level 1 = units 1–10, A1 · Level 2 = units 11–20. One button opens the picker (level + units).
+const LEVEL_NAME = s => `A1 · ${T("Level", "Уровень")} ${s}`;
+const stageSegs = () => `<button class="lvlbtn" data-go="units"><b>${LEVEL_NAME(stage())}</b><span>${unitLabel()}</span><span class="chev">▾</span></button>`;
 // The course is the base: the next lesson part not done yet (Level 1), in this part of the book
 function nextPart() {
   const ls = (stage() === 2 ? COURSE2 : COURSE).filter(s => s.lesson && s.lesson !== "alfabeto").map(s => lessonById(s.lesson));
@@ -2710,24 +2730,20 @@ function home() {
   return `${topbar()}
     <div><p class="eyebrow">Passaporte para Português 1 · A1–A2</p><h1>Caderno de Português</h1></div>
     ${stageSegs()}
-    ${np.next ? `<button class="hrow hnext" data-go="chunk" data-lesson="${np.next.l.id}" data-chunk="${np.next.c.id}">${ic("lessons")}<span class="ht"><b>Next: ${np.next.c.title}</b><span>Unit ${np.next.l.num} · ${np.done} of ${np.total} lesson parts done</span><span class="bar"><i style="width:${Math.round(np.done / np.total * 100)}%"></i></span></span><span class="hgo">›</span></button>`
-      : `<button class="hrow hnext" data-go="lessons">${ic("lessons")}<span class="ht"><b>All ${np.total} lesson parts done</b><span>Open Lições to repeat any part</span></span><span class="hgo">›</span></button>`}
+    ${np.next ? `<button class="hrow hnext" data-go="chunk" data-lesson="${np.next.l.id}" data-chunk="${np.next.c.id}">${ic("lessons")}<span class="ht"><b>${T("Next", "Дальше")}: ${cTitle(np.next.c)}</b><span>${T("Unit", "Юнит")} ${np.next.l.num} · ${T(`${np.done} of ${np.total} lesson parts done`, `пройдено ${np.done} из ${np.total} частей`)}</span><span class="bar"><i style="width:${Math.round(np.done / np.total * 100)}%"></i></span></span><span class="hgo">›</span></button>`
+      : `<button class="hrow hnext" data-go="lessons">${ic("lessons")}<span class="ht"><b>${T(`All ${np.total} lesson parts done`, `Все ${np.total} частей пройдены`)}</b><span>${T("Open Lições to repeat any part", "Откройте Lições, чтобы повторить")}</span></span><span class="hgo">›</span></button>`}
     <div class="hgrid">
-      <button class="hrow htile" data-go="lessons">${ic("lessons")}<span class="ht"><b>Lições</b><span>Lessons: explain → practice</span></span></button>
-      <button class="hrow htile" data-go="workbook">${ic("workbook")}<span class="ht"><b>Workbook</b><span>Mixed tasks, new every time</span></span></button>
-      <button class="hrow htile" data-go="palavras">${ic("words")}<span class="ht"><b>Palavras</b><span>Words from the book, 3 levels</span></span></button>
-      <button class="hrow htile" data-go="verbs">${ic("verbs")}<span class="ht"><b>Verbos</b><span>Verb forms, 3 levels</span></span></button>
-      <button class="hrow htile" data-go="cards">${ic("cards")}<span class="ht"><b>Cábulas</b><span>Cheat sheets, one rule each</span></span></button>
-      <button class="hrow htile" data-go="test">${ic("test")}<span class="ht"><b>Teste</b><span>Exam practice</span></span></button>
+      <button class="hrow htile" data-go="lessons">${ic("lessons")}<span class="ht"><b>Lições</b><span>${T("Lessons: explain → practice", "Уроки: объяснение → практика")}</span></span></button>
+      <button class="hrow htile" data-go="workbook">${ic("workbook")}<span class="ht"><b>Workbook</b><span>${T("Mixed tasks, new every time", "Задания, каждый раз новые")}</span></span></button>
+      <button class="hrow htile" data-go="palavras">${ic("words")}<span class="ht"><b>Palavras</b><span>${T("Words from the book, 3 difficulties", "Слова из учебника, 3 сложности")}</span></span></button>
+      <button class="hrow htile" data-go="verbs">${ic("verbs")}<span class="ht"><b>Verbos</b><span>${T("Verb forms, 3 difficulties", "Формы глаголов, 3 сложности")}</span></span></button>
+      <button class="hrow htile" data-go="cards">${ic("cards")}<span class="ht"><b>Cábulas</b><span>${T("Cheat sheets, one rule each", "Шпаргалки, по одному правилу")}</span></span></button>
+      <button class="hrow htile" data-go="test">${ic("test")}<span class="ht"><b>Teste</b><span>${T("Exam practice", "Тренировка экзамена")}</span></span></button>
       <!-- Falar (voice lesson prompt) is built but hidden: backlog, see README. Formas lives inside Workbook. -->
     </div>
-    ${m ? `<button class="hrow hrev" data-go="review">${ic("review")}<span class="ht"><b>Review · ${m}</b><span>Your mistakes. Right twice → cleared</span></span><span class="hgo">›</span></button>` : ""}
+    ${m ? `<button class="hrow hrev" data-go="review">${ic("review")}<span class="ht"><b>Review · ${m}</b><span>${T("Your mistakes. Right twice → cleared", "Ваши ошибки. Два раза верно → убрано")}</span></span><span class="hgo">›</span></button>` : ""}
     ${statusBlock()}
-    <button class="sbar" data-go="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>Search lessons and grammar</button>
-    <div class="homebar">
-      <button class="unitchip" data-go="units">${unitLabel()} · change</button>
-      <button class="unitchip" data-go="backup">${syncCfg().id ? "✓ Sync on" : "Sync ↔"}</button>
-    </div>
+    <button class="sbar" data-go="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>${T("Search lessons and grammar", "Поиск по урокам и грамматике")}</button>
 `;
 }
 
@@ -2819,7 +2835,7 @@ function falar() {
     <div class="cab"><h3>Then</h3><ol class="steps">${howto.map(t => `<li>${t}</li>`).join("")}</ol>
       <p class="small muted">During the lesson you can say: <i>Pode repetir? · Mais devagar, por favor · Não percebo · Em inglês, por favor · Próximo</i></p></div>
     <textarea class="prompt" id="prompttext" readonly aria-label="Lesson text">${buildPrompt().replace(/</g, "&lt;")}</textarea>
-    <button class="unitchip" data-go="units">${unitLabel()} · change</button>`;
+`;
 }
 
 function lessons() {
@@ -2831,7 +2847,7 @@ function lessons() {
       const isNext = pct < 100 && !nextSet; if (isNext) nextSet = true;
       return `<button class="stop ${isNext ? "next" : ""}" data-go="lesson" data-lesson="${l.id}">
         <span class="num">${l.num}</span><span class="body"><h3>${l.title}</h3><span class="small muted">${l.sub}</span>
-        <span class="bar"><i style="width:${pct}%"></i></span><span class="small muted">${done} of ${total} levels done</span></span></button>`;
+        <span class="bar"><i style="width:${pct}%"></i></span><span class="small muted">${T(`${done} of ${total} difficulties done`, `пройдено ${done} из ${total}`)}</span></span></button>`;
     }
     if (s.exam) return `<button class="stop exam" data-go="exam" data-lessons="${s.exam.join(",")}"><span class="num">✓</span><span class="body"><h3>${s.title}</h3><span class="small muted">${s.sub}</span></span></button>`;
     return `<div class="stop locked"><span class="num">${s.num}</span><span class="body"><h3>${s.title}</h3>${s.sub ? `<span class="small muted">${s.sub}</span>` : ""}</span></div>`;
@@ -2912,10 +2928,13 @@ function card() {
     ${cardHtml(c, { page: true, from: view.from === "lesson" ? "lesson" : "" })}`;
 }
 function units() {
+  const lv = (n, units, sub) => `<button class="lvlcard ${stage() === n ? "on" : ""}" data-stage="${n}"><b>${LEVEL_NAME(n)}</b><span>${T("Units", "Юниты")} ${units}</span><span class="small muted">${sub}</span></button>`;
   return `${topbar("home", "Home")}
-    <div><p class="eyebrow">Settings</p><h1>My units</h1><p class="muted">Workbook, Verbos and Teste only use the units you pick here. Pick what you've covered in class.</p></div>
+    <div><p class="eyebrow">${T("Level and units", "Уровень и юниты")}</p><h1>${T("What are you studying?", "Что вы проходите?")}</h1></div>
+    <div class="lvlcards">${lv(1, "1–10", T("Book units 1–10", "Юниты 1–10 учебника"))}${HAS2 ? lv(2, "11–20", T("Book units 11–20", "Юниты 11–20 учебника")) : ""}</div>
+    <p class="muted" style="margin:0">${T("Units of", "Юниты уровня")} ${LEVEL_NAME(stage())}. ${T("Workbook, Verbos, Palavras and Teste use only the units you pick. Pick what you've covered in class.", "Workbook, Verbos, Palavras и Teste берут только выбранные юниты. Выберите то, что уже прошли.")}</p>
     <div class="chips">${stageAvail().map(n => `<button class="chip ${inUnits(n) ? "on" : ""}" data-unit="${n}">${n}</button>`).join("")}</div>
-    <div class="row"><button class="btn ghost" data-unitset="all">All units</button><button class="btn" data-go="home">Done</button></div>`;
+    <div class="row"><button class="btn ghost" data-unitset="all">${T("All units", "Все юниты")}</button><button class="btn" ${NAV.length ? "data-back" : `data-go="home"`}>${T("Done", "Готово")}</button></div>`;
 }
 // English translation of a "who is it?" sentence
 const EN_SUBJ = { "Eu": "I", "Tu": "you", "A Ana": "Ana", "O senhor": "you (sir)", "Você": "you", "O meu pai": "my father", "Nós": "we", "A Rita e eu": "Rita and I",
@@ -3029,10 +3048,10 @@ function verbs() {
   return `${topbar("home", "Home")}
     ${stageSegs()}
     <div><p class="eyebrow">Verbos</p><h1>Verb trainer</h1><p class="muted">${vs.length} verbs from ${unitLabel().toLowerCase()}. You always type the form yourself.</p></div>
-    <div class="segs" role="group" aria-label="Level">
-      <button class="${(S.verbLvl || 1) === 1 ? "on" : ""}" data-vlvl="1">Level 1 · forms</button>
-      <button class="${S.verbLvl === 2 ? "on" : ""}" data-vlvl="2">Level 2 · sentences</button>
-      <button class="${S.verbLvl === 3 ? "on" : ""}" data-vlvl="3">Level 3 · no verb</button></div>
+    <div class="segs" role="group" aria-label="Difficulty">
+      <button class="${(S.verbLvl || 1) === 1 ? "on" : ""}" data-vlvl="1">${T("Difficulty", "Сложность")} 1 · ${T("forms", "формы")}</button>
+      <button class="${S.verbLvl === 2 ? "on" : ""}" data-vlvl="2">${T("Difficulty", "Сложность")} 2 · ${T("sentences", "фразы")}</button>
+      <button class="${S.verbLvl === 3 ? "on" : ""}" data-vlvl="3">${T("Difficulty", "Сложность")} 3 · ${T("no verb", "без глагола")}</button></div>
     <p class="small muted">${S.verbLvl === 3 ? "Like the exam: the verb isn't given. The rest of the sentence tells you which verb it is: <i>Os meus pais ___ olhos azuis.</i> → <b>têm</b>. Hint shows the verb." : S.verbLvl === 2 ? "You see a sentence. Work out who it is, then type the form: <i>O Rui e a Ana ___ dois irmãos. (ter)</i> → <b>têm</b>. Hint shows who it is." : "You see a verb and a person. Type the form: <i>ter · nós</i> → <b>temos</b>."}</p>
     <div class="mode-list">
       <button class="btn" data-verbs="all">All verbs · 10 tasks</button>
@@ -3049,7 +3068,7 @@ function verbs() {
       ${foldBox("Chamar-se: my name is", cardHtml(CARDS.find(c => c.id === "chamarse")))}
       ${foldBox("Ser or estar?", cardHtml(CARDS.find(c => c.id === "serestar")))}
     </div>
-    <button class="unitchip" data-go="units">${unitLabel()} · change</button>`;
+`;
 }
 function workbook() {
   const modes = [["mixed", "Mixed", "A bit of everything"], ["choose", "Choose", "Tap the right option"], ["fill", "Fill in", "Type a word or a short answer"],
@@ -3057,13 +3076,13 @@ function workbook() {
   return `${topbar("home", "Home")}
     ${stageSegs()}
     <div><p class="eyebrow">Workbook</p><h1>Workbook</h1><p class="muted">Tasks like the Caderno de Exercícios. Every set is new: 10 tasks from ${unitLabel().toLowerCase()}.</p></div>
-    <div class="segs" role="group" aria-label="Level">
-      <button class="${(S.wbLvl || 1) === 1 ? "on" : ""}" data-wblvl="1">Level 1 · with help</button>
-      <button class="${S.wbLvl === 2 ? "on" : ""}" data-wblvl="2">Level 2 · harder</button></div>
+    <div class="segs" role="group" aria-label="Difficulty">
+      <button class="${(S.wbLvl || 1) === 1 ? "on" : ""}" data-wblvl="1">${T("Difficulty", "Сложность")} 1 · ${T("with help", "с подсказками")}</button>
+      <button class="${S.wbLvl === 2 ? "on" : ""}" data-wblvl="2">${T("Difficulty", "Сложность")} 2 · ${T("harder", "сложнее")}</button></div>
     <p class="small muted">${S.wbLvl === 2 ? "Harder tasks. Word order has no English: only the mixed-up words, like on the exam." : "Easier tasks. Word order shows the English meaning."}</p>
     <div class="mode-list">${modes.map(([k, t, d]) => `<button class="chunk" data-wb="${k}"><span class="body"><h3>${t}</h3><span class="small muted">${d} · ${poolFor(k, S.wbLvl || 1).length} tasks</span></span></button>`).join("")}
       ${stage() === 1 ? `<button class="chunk" data-go="formas"><span class="body"><h3>Formas · gender and number</h3><span class="small muted">bonito → bonita, o jornal → os jornais, o meu livro → os meus livros. You type the form.</span></span></button>` : ""}</div>
-    <button class="unitchip" data-go="units">${unitLabel()} · change</button>`;
+`;
 }
 function formas() {
   const L = S.formLvl === 2 ? 2 : 1;
@@ -3076,9 +3095,9 @@ function formas() {
     <button class="btn" data-stage="1">Switch to units 1–10</button>`;
   return `${topbar("home", "Home")}
     <div style="display:flex;gap:12px;align-items:center">${ic("formas")}<div><p class="eyebrow">Formas</p><h1>Gender and number</h1></div></div>
-    <div class="segs" role="group" aria-label="Level">
-      <button class="${L === 1 ? "on" : ""}" data-flvl="1">Level 1 · one change</button>
-      <button class="${L === 2 ? "on" : ""}" data-flvl="2">Level 2 · several changes</button></div>
+    <div class="segs" role="group" aria-label="Difficulty">
+      <button class="${L === 1 ? "on" : ""}" data-flvl="1">${T("Difficulty", "Сложность")} 1 · ${T("one change", "одно изменение")}</button>
+      <button class="${L === 2 ? "on" : ""}" data-flvl="2">${T("Difficulty", "Сложность")} 2 · ${T("several changes", "несколько изменений")}</button></div>
     <p class="small muted">${L === 1 ? "One thing changes: feminine OR plural, one word or a short pair." : "Several things change at once: feminine plural, noun + adjective, whole phrases."} You always type the answer. 10 tasks per set, from ${unitLabel().toLowerCase()}.</p>
     <div class="mode-list">${modes.map(([k, t, d]) => `<button class="chunk" data-fm="${k}"><span class="body"><h3>${t}</h3><span class="small muted">${d} · ${formasPool(k, L).length} tasks</span></span></button>`).join("")}</div>
     <p class="eyebrow">Cheat sheets · tap to open</p>
@@ -3088,18 +3107,20 @@ function formas() {
       ${foldBox("Articles and gender", cardHtml(CARDS.find(c => c.id === "artigos")))}
       ${foldBox("My, your, his: possessives", cardHtml(CARDS.find(c => c.id === "possessivos")))}
     </div>
-    <button class="unitchip" data-go="units">${unitLabel()} · change</button>`;
+`;
 }
 
 function test() {
   if (stage() === 2) return `${topbar("home", "Home")}
+    ${stageSegs()}
     <div><p class="eyebrow">Teste</p><h1>Exam practice</h1></div>
     <section class="exsec"><h2>${ic("test")} Exame for units 11–20</h2>
-      <p class="small muted" style="margin:0">Not built yet: it will copy the real second exam once we know its parts. Until then, practise with Workbook: mixed tasks from ${unitLabel().toLowerCase()}, no options on Level 2.</p>
+      <p class="small muted" style="margin:0">Not built yet: it will copy the real second exam once we know its parts. Until then, practise with Workbook: mixed tasks from ${unitLabel().toLowerCase()}, no options on Difficulty 2.</p>
       <button class="btn" data-go="workbook">Open Workbook</button>
       <button class="btn ghost" data-stage="1">Exame for units 1–10</button></section>`;
   const E = S.exam, open = E && !E.graded;
   return `${topbar("home", "Home")}
+    ${stageSegs()}
     <div><p class="eyebrow">Teste</p><h1>Exam practice</h1></div>
     <section class="exsec"><h2>${ic("test")} Exame · typing only</h2>
       <p class="small muted" style="margin:0">Like the real exam (PLA A1): instructions in Portuguese, no options, no example. You write everything. Every sheet is new. From ${unitLabel().toLowerCase()}.</p>
@@ -3114,7 +3135,7 @@ function test() {
       ${S.examLast ? `<button class="btn ghost" data-exlast="1">The sheet before: ${exScore(S.examLast)}/100 · see answers</button>` : ""}</section>
     ${exHistory()}
     <button class="tile-big wide" data-ticket>${ic("review")}<span><h3>Ticket with options</h3><span class="small muted">Warm-up with choices: 32 questions, only the exam topics (me/te/se, de/em, ser/estar, family, work, possessives).</span></span></button>
-    <button class="unitchip" data-go="units">${unitLabel()} · change</button>`;
+`;
 }
 
 function exItem(s, si, it, ii, graded) {
@@ -3201,14 +3222,14 @@ function lesson() {
   const items = l.chunks.map((c, i) => {
     const d1 = S.done[doneKey(l, c, 1)], d2 = S.done[doneKey(l, c, 2)];
     return `<button class="chunk ${d1 ? "done" : ""}" data-go="chunk" data-lesson="${l.id}" data-chunk="${c.id}">
-      <span class="tick">${d1 ? "✓" : i + 1}</span><span class="body"><h3>${c.gram ? `<span class="gram-chip">GRAMÁTICA</span>` : ""}${c.title}</h3><span class="small muted">${c.sub}</span>
-      <span class="small muted">Level 1 ${d1 ? "✓" : "–"} · Level 2 ${d2 ? "✓" : "–"}</span></span></button>`;
+      <span class="tick">${d1 ? "✓" : i + 1}</span><span class="body"><h3>${c.gram ? `<span class="gram-chip">GRAMÁTICA</span>` : ""}${cTitle(c)}</h3><span class="small muted">${(RU(c) && RU(c).sub) || c.sub}</span>
+      <span class="small muted">${T("Difficulty", "Сложность")} 1 ${d1 ? "✓" : "–"} · 2 ${d2 ? "✓" : "–"}</span></span></button>`;
   }).join("");
   const cs = CARDS.filter(c => c.units.includes(+l.num));
   return `${topbar("lessons", "Lições")}
-    <div><p class="eyebrow">${l.label || "Lesson " + l.num}</p><h1>${l.title}</h1><p class="muted">${l.sub}</p></div>
+    <div><p class="eyebrow">${l.label || "Lesson " + l.num}</p><h1>${l.title}</h1><p class="muted">${(RU(l) && RU(l).sub) || l.sub}</p></div>
     <div class="chunks">${items}</div>
-    <button class="btn ghost" data-go="mix" data-lesson="${l.id}">Mixed check · all parts</button>
+    <button class="btn ghost" data-go="mix" data-lesson="${l.id}">${T("Mixed check · all parts", "Смешанная проверка · все части")}</button>
     ${unitSummary(l)}
     ${l.write ? writeTask(l) : ""}
     ${cs.length ? `<div><p class="eyebrow">Cábulas for this unit</p></div><div class="cardlist">${cs.map(c => `<button class="cardrow" data-go="card" data-card="${c.id}" data-from="lesson" data-lesson="${l.id}"><h3>${c.title}</h3><span class="k">${c.key}</span></button>`).join("")}</div>` : ""}
@@ -3217,17 +3238,18 @@ function lesson() {
 
 // Unit summary: what this unit teaches and how much of it you know (words from Palavras, verbs, parts done)
 function unitSummary(l) {
-  const n = +l.num, words = l.chunks.flatMap(c => c.words.map(w => w.pt));
+  const n = +l.num, words = l.chunks.flatMap(c => c.words.map((w, i) => ({ pt: w.pt, en: (RU(c) && RU(c).words && RU(c).words[i]) || w.en })));
   const vs = VERBS.filter(v => v[7] === n);
   const pw = typeof WORDS !== "undefined" ? WORDS.filter(w => String(w.u) === String(n)) : [];
   const learned = typeof pwLearned === "function" ? pw.filter(pwLearned).length : 0;
   const done = l.chunks.filter(c => S.done[doneKey(l, c, 1)]).length;
-  return `<section class="exsec usum"><h2>Unit ${l.num} · summary</h2>
-    <p class="small" style="margin:0"><b>Parts:</b> ${done} of ${l.chunks.length} done on Level 1.</p>
-    ${vs.length ? `<p class="small" style="margin:0"><b>Verbs:</b> ${vs.map(v => `<span class="pt">${v[0]}</span>${v[8] ? " (irregular)" : ""}`).join(", ")}</p>` : ""}
-    ${pw.length ? `<p class="small" style="margin:0"><b>Palavras:</b> ${learned} of ${pw.length} words of this unit learned (all 3 levels).</p>
-      <button class="btn ghost" data-pwunit="${n}">Learn the words of Unit ${l.num}</button>` : ""}
-    ${foldBox(`All phrases from the lesson (${words.length})`, `<p class="small">${words.map(w => `<span class="pt">${w}</span>`).join(" · ")}</p>`)}
+  const pair = (pt, en) => `<li><span class="pt">${pt}</span> <span class="muted">— ${en}</span></li>`;
+  return `<section class="exsec usum"><h2>${T(`Unit ${l.num} · summary`, `Юнит ${l.num} · итог`)}</h2>
+    <p class="small" style="margin:0"><b>${T("Parts", "Части")}:</b> ${T(`${done} of ${l.chunks.length} done on Difficulty 1.`, `пройдено ${done} из ${l.chunks.length} на сложности 1.`)}</p>
+    ${vs.length ? `<p class="small" style="margin:0"><b>${T("Verbs", "Глаголы")}:</b></p><ul class="wpairs">${vs.map(v => pair(v[0], v[1] + (v[8] ? T(" · irregular", " · неправильный") : ""))).join("")}</ul>` : ""}
+    ${pw.length ? `<p class="small" style="margin:0"><b>Palavras:</b> ${T(`${learned} of ${pw.length} words of this unit learned (all 3 difficulties).`, `выучено ${learned} из ${pw.length} слов юнита (все 3 сложности).`)}</p>
+      <button class="btn ghost" data-pwunit="${n}">${T(`Learn the words of Unit ${l.num}`, `Учить слова юнита ${l.num}`)}</button>` : ""}
+    ${foldBox(T(`All phrases from the lesson (${words.length})`, `Все фразы урока (${words.length})`), `<ul class="wpairs">${words.map(w => pair(w.pt, w.en)).join("")}</ul>`)}
   </section>`;
 }
 // Free writing at the end of a unit: write, compare with a model, tick the checklist. Kept in S.writes (synced).
@@ -3236,28 +3258,52 @@ function writeTask(l) {
   return `<section class="exsec"><h2>${ic("workbook")} Escreva</h2>
     <p style="margin:0">${w.task}</p>
     <textarea id="wtext" rows="5" style="width:100%;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--fg)" placeholder="Escreva aqui…">${(mine.text || "").replace(/</g, "&lt;")}</textarea>
-    <div class="row"><button class="btn" data-wsave="${l.id}">Guardar e ver o modelo</button><button class="btn ghost" data-wcopy="${l.id}">Copy for Claude to check</button></div>
+    <button class="btn" data-wsave="${l.id}">Guardar e ver o modelo</button>
+    <button class="linkbtn" data-wcopy="${l.id}" style="align-self:flex-start">${T("Copy for an AI tutor to check", "Скопировать для проверки ИИ")}</button>
     ${shown ? `<div class="hintbox"><b>Modelo:</b> <span class="pt">${w.model}</span></div>
       <p class="small" style="margin:0"><b>Verifique no seu texto:</b></p><ul class="small" style="margin:0">${w.check.map(x => `<li>${x}</li>`).join("")}</ul>` : ""}
-    <p class="small muted" style="margin:0">Your text is saved and synced. To get it corrected: “Copy for Claude”, then paste it into a chat with Claude.</p>
+    <p class="small muted" style="margin:0">${T("Your text is saved and synced. To get it corrected, copy it and paste it into a chat with any AI assistant.", "Текст сохраняется и синхронизируется. Чтобы его проверили, скопируйте и вставьте в чат с любым ИИ-помощником.")}</p>
   </section>`;
 }
+// Profile: where you're from, native language, study language. Asked once on the first start.
+const COUNTRIES = ["Russia", "Ukraine", "Belarus", "Kazakhstan", "Georgia", "Armenia", "Brazil", "United Kingdom", "United States", "India", "China", "Other"];
+const NATIVE = [["ru", "Русский / Russian"], ["uk", "Українська / Ukrainian"], ["en", "English"], ["es", "Español / Spanish"], ["other", "Other"]];
+function profile() {
+  if (view.pdraftFor !== "open") { view.pdraft = null; view.pdraftFor = "open"; }
+  const p = S.profile || {}, first = !S.profile, d = view.pdraft || (view.pdraft = { ...p });
+  const chip = (k, v, label) => `<button class="chip ${d[k] === v ? "on" : ""}" data-pset="${k}" data-pval="${v}">${label}</button>`;
+  return `${first ? `<div class="topbar"><span></span><span class="tright"><span class="voice" id="voice">${voiceNote}</span></span></div>` : topbar("home", "Home")}
+    <div><p class="eyebrow">${first ? "Welcome · Bem-vindo" : T("My profile", "Мой профиль")}</p><h1>${first ? "Caderno de Português" : T("Profile", "Профиль")}</h1>
+      ${first ? `<p class="muted">Three quick questions. You can change them later in the circle at the top right.</p>` : ""}</div>
+    <section class="exsec"><h2>${T("Where are you from?", "Откуда вы?")}</h2><div class="chips">${COUNTRIES.map(c => chip("country", c, c)).join("")}</div></section>
+    <section class="exsec"><h2>${T("Your native language", "Ваш родной язык")}</h2><div class="chips">${NATIVE.map(([v, l]) => chip("native", v, l)).join("")}</div>
+      <p class="small muted" style="margin:0">${T("Russian speakers get extra tips where Russian misleads.", "Русскоговорящим показываем подсказки там, где русский сбивает.")}</p></section>
+    <section class="exsec"><h2>${T("Study in", "Заниматься на")}</h2><div class="chips">${chip("lang", "en", "English")}${chip("lang", "ru", "Русский")}</div>
+      <p class="small muted" style="margin:0">${T("Explanations, translations and words. Portuguese stays Portuguese.", "Объяснения, переводы и слова. Португальский остаётся португальским.")}</p></section>
+    <button class="btn" data-psave ${d.country && d.native && d.lang ? "" : "disabled"}>${first ? "Start · Começar" : T("Save", "Сохранить")}</button>
+    ${first ? `<button class="linkbtn" data-go="backup" style="align-self:flex-start">I already have progress on another device · restore it</button>` : ""}
+    ${first ? "" : `<button class="hrow" data-go="backup">${ic("review")}<span class="ht"><b>${syncCfg().id ? T("✓ Sync on · backup", "✓ Синхронизация включена") : T("Sync phone ↔ computer", "Синхронизация телефон ↔ компьютер")}</b><span>${T("Progress, backup", "Прогресс и резервная копия")}</span></span><span class="hgo">›</span></button>`}`;
+}
+// Russian version of a part, if written: c.ru = { title, sub, explain, words: [ru per word], hint }
+const RU = c => uiLang() === "ru" && c.ru ? c.ru : null;
+const cTitle = c => (RU(c) && RU(c).title) || c.title;
 function chunk() {
-  const l = lessonById(view.lesson), c = l.chunks.find(c => c.id === view.chunk);
-  const words = c.words.map(w => `<button class="word" data-say="${w.pt.replace(/"/g, "&quot;")}"><span class="play">${icon.play}</span>
+  const l = lessonById(view.lesson), c = l.chunks.find(c => c.id === view.chunk), ru = RU(c);
+  const words = c.words.map((w0, i) => ({ ...w0, en: ru && ru.words && ru.words[i] ? ru.words[i] : w0.en })).map(w => `<button class="word" data-say="${w.pt.replace(/"/g, "&quot;")}"><span class="play">${icon.play}</span>
       <span class="body"><span class="pt">${w.pt}</span><span class="en">${w.en}</span>${w.hint ? `<span class="say small">“${w.hint}”</span>` : ""}</span></button>`).join("");
   const links = c.links.length ? `<div class="links"><p class="eyebrow">Listen to real people</p>${c.links.map(([t, u]) => `<a href="${u}" target="_blank" rel="noopener">${t} ↗</a>`).join("")}</div>` : "";
   return `${topbar("lesson", l.title)}
-    <div style="display:flex;flex-direction:column;gap:6px">${c.gram ? `<span class="gram-banner">GRAMÁTICA <span>Passaporte ${c.gram}</span></span>` : `<p class="eyebrow">Explain</p>`}<h2>${c.title}</h2></div>
-    ${"speechSynthesis" in window ? `<div class="listenrow"><button class="btn ghost" id="listenbtn" data-listen>▶ Listen to the lesson</button><button class="btn ghost" id="listenstop" data-listenstop hidden>■ Stop</button></div>` : ""}
-    <div class="explain ${c.gram ? "gram" : ""}">${c.explain}</div>
-    <div><p class="eyebrow">Tap to hear · say it out loud after the voice</p></div>
+    <div style="display:flex;flex-direction:column;gap:6px">${c.gram ? `<span class="gram-banner">GRAMÁTICA <span>Passaporte ${c.gram}</span></span>` : `<p class="eyebrow">${T("Explain", "Объяснение")}</p>`}<h2>${cTitle(c)}</h2></div>
+    ${uiLang() === "ru" && !c.ru ? `<p class="small muted">Эта часть пока только на английском. Перевод на русский в работе.</p>` : ""}
+    ${"speechSynthesis" in window ? `<div class="listenrow"><button class="btn ghost" id="listenbtn" data-listen>▶ ${T("Listen to the lesson", "Слушать урок")}</button><button class="btn ghost" id="listenstop" data-listenstop hidden>■ ${T("Stop", "Стоп")}</button></div>` : ""}
+    <div class="explain ${c.gram ? "gram" : ""}">${(ru && ru.explain) || c.explain}</div>
+    <div><p class="eyebrow">${T("Tap to hear · say it out loud after the voice", "Нажмите, чтобы услышать · повторите вслух")}</p></div>
     <div class="words">${words}</div>
     ${links}
     <div class="levels">
-      <button class="btn" data-go="practice" data-level="1" data-lesson="${l.id}" data-chunk="${c.id}">Level 1 · Learn the rule · ${c.quiz.length} questions${S.done[doneKey(l, c, 1)] ? " ✓" : ""}</button>
+      <button class="btn" data-go="practice" data-level="1" data-lesson="${l.id}" data-chunk="${c.id}">${T("Difficulty", "Сложность")} 1 · ${T("Learn the rule", "Учим правило")} · ${c.quiz.length} ${T("questions", "вопросов")}${S.done[doneKey(l, c, 1)] ? " ✓" : ""}</button>
       ${c.quiz2.length ? `<button class="btn ${S.done[doneKey(l, c, 1)] ? "" : "ghost"}" data-go="practice" data-level="2" data-lesson="${l.id}" data-chunk="${c.id}">
-        <span>Level 2 · Check yourself · ${c.quiz2.length} new questions${c.quiz2.some(q => q.pt) ? " · em português" : ""}${S.done[doneKey(l, c, 2)] ? " ✓" : ""}<br><span class="lvl-note">Harder, with new examples${S.done[doneKey(l, c, 1)] ? "" : ". Best after Level 1"}</span></span></button>` : ""}
+        <span>${T("Difficulty", "Сложность")} 2 · ${T("Check yourself", "Проверьте себя")} · ${c.quiz2.length} ${T("new questions", "новых вопросов")}${c.quiz2.some(q => q.pt) ? " · em português" : ""}${S.done[doneKey(l, c, 2)] ? " ✓" : ""}<br><span class="lvl-note">${T("Harder, with new examples", "Сложнее, с новыми примерами")}${S.done[doneKey(l, c, 1)] ? "" : T(". Best after Difficulty 1", ". Лучше после сложности 1")}</span></span></button>` : ""}
     </div>`;
 }
 
@@ -3304,14 +3350,14 @@ function quiz() {
   }
   // q.pt: Level 2 of units 11–20 is Portuguese only (no translation, no English hint or rule)
   const PT = !!q.pt;
-  const tr = PT ? "" : q.q.includes("___") ? (q.en || TR[trKey(q.q)]) : "";
+  const tr = PT ? "" : q.q.includes("___") ? ((uiLang() === "ru" && q.ru) || q.en || TR[trKey(q.q)]) : "";
   let why = isOrder && !right ? `${PT ? "Ordem certa" : "Right order"}: <b>${q.a.join(" ")}</b><br>${q.why}` : q.why;
   if (isWrite && answered && !right) why = `${PT ? "Resposta" : "Answer"}: <b>${q.a[0]}</b><br>${why}`;
   if (isWrite && answered && Q.near) why = `${PT ? "Quase! Atenção ao acento" : "Almost! Watch the accent"}: <b>${q.a[0]}</b><br>${q.why}`;
   if (isWrite && answered && q.en && !PT && !q.q.includes("___")) why += `<br><span class="muted">= ${q.en}</span>`;
   if (tr) why = `<span class="pt">${gl(filled(q), true)}</span> <span class="muted">= ${tr}</span><br>${why}`;
   const said = answered ? answerSentence(q) : "";
-  if (said) why += `<button class="hintbtn" style="margin-top:6px" data-say="${said.replace(/"/g, "&quot;")}">${icon.play} Hear it again</button>`;
+  if (said) why += `<button class="hintbtn" style="margin-top:6px" data-say="${said.replace(/"/g, "&quot;")}">${icon.play} ${T("Hear it again", "Послушать ещё раз")}</button>`;
   const vm = /^verb\.([^.]+)\./.exec(q.id || ""), vrow = vm && VERBS.find(v => v[0] === vm[1]);
   const rule = vrow || PT ? "" : RULE[reviewTopic(q.id)] || (q.hint ? `<span>${q.hint}</span>` : "");
   if (!right && rule) why += `<div class="rule"><span class="eyebrow">Rule</span>${rule}</div>`;
@@ -3325,10 +3371,10 @@ function quiz() {
         ${!answered && !Q.revealed && !isWrite ? `<button class="reveal" data-reveal>Can't hear? Show the text</button>` : ""}
         ${Q.revealed || answered ? `<p class="muted" style="text-align:center">“${gl(q.say, answered)}”</p>` : ""}` : ""}
       ${body}
-      ${!answered && tr && !Q.test ? (Q.trShown ? `<div class="hintbox">${tr}</div>` : `<button class="hintbtn" data-tr>Translate</button>`) : ""}
-      ${!answered && q.hint && !Q.test && !PT ? (Q.hintShown ? `<div class="hintbox">${q.hint}</div>` : `<button class="hintbtn" data-hint>Hint</button>`) : ""}
-      ${answered ? `<div class="why ${right ? "ok" : "no"}"><strong>${right ? (Q.near ? "Quase!" : "Certo!") : PT ? "Não é bem isso" : "Not quite"}</strong><span>${why}</span></div>
-        <button class="btn" data-next>${Q.i + 1 < Q.qs.length ? (PT ? "Seguinte" : "Next") : (PT ? "Ver resultado" : "See result")}</button>` : ""}
+      ${!answered && tr && !Q.test ? (Q.trShown ? `<div class="hintbox">${tr}</div>` : `<button class="hintbtn" data-tr>${T("Translate", "Перевод")}</button>`) : ""}
+      ${!answered && q.hint && !Q.test && !PT ? (Q.hintShown ? `<div class="hintbox">${q.hint}</div>` : `<button class="hintbtn" data-hint>${T("Hint", "Подсказка")}</button>`) : ""}
+      ${answered ? `<div class="why ${right ? "ok" : "no"}"><strong>${right ? (Q.near ? "Quase!" : "Certo!") : PT ? "Não é bem isso" : T("Not quite", "Не совсем")}</strong><span>${why}</span></div>
+        <button class="btn" data-next>${Q.i + 1 < Q.qs.length ? (PT ? "Seguinte" : T("Next", "Дальше")) : (PT ? "Ver resultado" : T("See result", "Результат"))}</button>` : ""}
       ${glossQ ? `<p class="small muted">Tip: tap an underlined word to see what it means.</p>` : ""}
     </div>`;
 }
@@ -3391,16 +3437,19 @@ function sideNav() {
     <button class="sitem ${sec === "search" ? "on" : ""}" data-go="search"><span class="ic ic-home"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><span>Search</span></button>
     ${m ? `<button class="sitem" data-go="review">${ic("review")}<span>Review · ${m}</span></button>` : ""}
     ${item("lessons", "Lições")}${item("workbook", "Workbook")}${item("palavras", "Palavras", "words")}${item("verbs", "Verbos")}${item("cards", "Cábulas")}${item("test", "Teste")}
-    <div class="sfoot"><button class="unitchip" data-go="units">${unitLabel()} · change</button>
-    <button class="unitchip" data-go="backup">${syncCfg().id ? "✓ Sync on" : "Sync phone ↔ computer"}</button></div>
+    <div class="sfoot">${stageSegs()}</div>
   </nav>`;
 }
 function render() {
   const v = view.name;
   setTimeout(() => { const el = document.getElementById("wa"); if (el && !el.disabled) el.focus(); }, 0);
-  const V = { home, lessons, lesson, chunk, quiz, result, cards, card, units, verbs, workbook, test, falar, backup, formas, exame, search, palavras, palq, palstats };
+  const V = { home, lessons, lesson, chunk, quiz, result, cards, card, units, verbs, workbook, test, falar, backup, formas, exame, search, palavras, palq, palstats, profile };
   if (v === "palq") setTimeout(() => { const el = document.getElementById("pwa"); if (el && !el.disabled) el.focus(); }, 0);
   if (v === "search") setTimeout(() => { const el = document.getElementById("gs"); if (el && !el.value) el.focus(); }, 0);
+  document.body.classList.toggle("native-ru", nativeRu());
+  document.documentElement.lang = uiLang() === "ru" ? "ru" : "en";
+  // first start: ask the profile questions before anything else
+  if (!S.profile && v !== "backup") { $app.innerHTML = `<div class="main">${profile()}</div>`; return; }
   $app.innerHTML = `${sideNav()}<div class="main">${(V[v] || home)()}</div>`;
 }
 
@@ -3460,10 +3509,17 @@ $app.addEventListener("click", e => {
     return startQuiz(Q.title + " · retry", shuffle(missed), Q.back, null);
   }
   if (t.dataset.unit) { const n = +t.dataset.unit; setUnits(inUnits(n) ? curUnits().filter(x => x !== n) : [...curUnits(), n]); save(); return render(); }
+  if (t.dataset.pset) { view.pdraft = view.pdraft || { ...(S.profile || {}) }; view.pdraft[t.dataset.pset] = t.dataset.pval; return render(); }
+  if (t.hasAttribute("data-psave")) { const d = view.pdraft || {}; if (!(d.country && d.native && d.lang)) return; S.profile = { ...d }; view.pdraft = null;
+    S.wordOpts = Object.assign({}, S.wordOpts || {}, { lang: d.lang });
+    // a fresh phone with no progress must stay "older" than the synced copy, so restoring doesn't overwrite real settings
+    const ts0 = S.ts, empty = !Object.keys(S.done || {}).length && !(S.log || []).length;
+    S.profile.ts = Date.now(); save(); if (empty) { S.ts = ts0 || 0; try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} }
+    return go("home"); }
   if (t.dataset.stage) { S.stage = +t.dataset.stage; GEN = null; save(); return render(); }
   if (t.dataset.wsave) { const v = (document.getElementById("wtext") || {}).value || ""; S.writes = S.writes || {}; S.writes[t.dataset.wsave] = { text: v, d: dayKey() }; view.wshow = t.dataset.wsave; save(); return render(); }
   if (t.dataset.wcopy) { const l = lessonById(t.dataset.wcopy), v = (document.getElementById("wtext") || {}).value || "";
-    const msg = `Sou estudante de português europeu, nível A1 (Passaporte para Português, Unidade ${l.num}). Corrige o meu texto. Explica cada erro em russo, curto, e dá a versão correta.\n\nTarefa: ${l.write.task}\n\nO meu texto:\n${v}`;
+    const msg = `Sou estudante de português europeu, nível A1 (Passaporte para Português, Unidade ${l.num}). Corrige o meu texto. Explica cada erro em ${uiLang() === "ru" ? "russo" : "inglês"}, curto, e dá a versão correta.\n\nTarefa: ${l.write.task}\n\nO meu texto:\n${v}`;
     (navigator.clipboard ? navigator.clipboard.writeText(msg) : Promise.reject()).then(() => { t.textContent = "Copied ✓"; }, () => { t.textContent = "Copy failed"; }); return; }
   if (t.dataset.pwunit) { if (typeof pwStartUnit === "function") return pwStartUnit(t.dataset.pwunit); return go("palavras"); }
   if (t.hasAttribute("data-syncon")) {
@@ -3531,7 +3587,7 @@ $app.addEventListener("click", e => {
   if (t.dataset.fm) {
     const pool = formasPool(t.dataset.fm); if (!pool.length) return;
     const names = { mixed: "Mixed", adj: "Him, her, them", nouns: "Plurals", phrases: S.formLvl === 2 ? "Whole phrases" : "My, your, our" };
-    return startQuiz(`Formas · Level ${S.formLvl === 2 ? 2 : 1} · ${names[t.dataset.fm]}`, shuffle(pool).slice(0, 10), { name: "formas" }, null);
+    return startQuiz(`Formas · ${T("Difficulty", "Сложность")} ${S.formLvl === 2 ? 2 : 1} · ${names[t.dataset.fm]}`, shuffle(pool).slice(0, 10), { name: "formas" }, null);
   }
 
   if (t.hasAttribute("data-listen")) return listenToggle();
@@ -3542,7 +3598,7 @@ $app.addEventListener("click", e => {
     const L = S.wbLvl === 2 ? 2 : 1, pool = poolFor(t.dataset.wb, L);
     if (!pool.length) return;
     const names = { mixed: "Mixed", choose: "Choose", fill: "Fill in", order: "Word order", rewrite: "Rewrite" };
-    startQuiz(`Workbook · Level ${L} · ${names[t.dataset.wb]}`, shuffle(pool).slice(0, 10), { name: "workbook" }, null);
+    startQuiz(`Workbook · ${T("Difficulty", "Сложность")} ${L} · ${names[t.dataset.wb]}`, shuffle(pool).slice(0, 10), { name: "workbook" }, null);
     Q.src = L === 2 ? "wb" : "wb1"; return;
   }
   if (t.dataset.exhard) { S.exHard = t.dataset.exhard === "1"; save(); return render(); }
@@ -3585,7 +3641,7 @@ $app.addEventListener("click", e => {
     // retrieval: 2 warm-up questions from earlier parts of this lesson
     // no warm-ups from earlier parts any more: Review does that job. Word order with 1–2 words is too easy: skip it.
     const real = own.filter(q => !(q.t === "order" && q.a.length < 3));
-    return startQuiz(c.title + " · Level " + lvl, lvl === 2 ? shuffle(real) : real, { name: "chunk", lesson: l.id, chunk: c.id }, () => { S.done[doneKey(l, c, lvl)] = true; save(); });
+    return startQuiz(cTitle(c) + " · " + T("Difficulty", "Сложность") + " " + lvl, lvl === 2 ? shuffle(real) : real, { name: "chunk", lesson: l.id, chunk: c.id }, () => { S.done[doneKey(l, c, lvl)] = true; save(); });
   }
   if (g === "mix") {
     const l = lessonById(t.dataset.lesson);
@@ -3620,7 +3676,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 <script>
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 // iPhone keeps the app alive in the background, so it may never reload: check for a new version when it comes back
-const BUILD = "ee07202f68";
+const BUILD = "49c7289d2d";
 function checkUpdate() {
   if (document.hidden || !navigator.onLine) return;
   if (typeof view !== "undefined" && ["quiz", "palq", "exame"].includes(view.name)) return; // never in the middle of a set

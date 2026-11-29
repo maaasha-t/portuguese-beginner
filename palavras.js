@@ -14,7 +14,8 @@ const pwIsGeo = w => /^[A-Z]/.test(w.en) && ["2", "3", "4"].includes(String(w.u)
 const pwIsVerb = w => w.pos === "verb" || /^to /.test(w.en);
 const PW_TYPES = [["all", "All words"], ["verb", "Only verbs"], ["noun", "Only nouns"], ["adjective", "Only adjectives"]];
 const pwTypeOk = w => { const t = pwOpts().type; return t === "all" || (t === "verb" ? pwIsVerb(w) : w.pos === t && !pwIsVerb(w)); };
-const pwLang = () => pwOpts().lang === "ru" ? "ru" : "en";
+// translation language = the profile's study language (English → English words, Русский → Russian)
+const pwLang = () => (typeof uiLang === "function" && S.profile ? uiLang() : pwOpts().lang) === "ru" ? "ru" : "en";
 const pwTr = w => w[pwLang()] || w.en;
 const pwSt = id => (S.words || {})[id] || {};
 // "Learn the words of Unit N" from a lesson page: only that unit until you go back to the Palavras screen
@@ -144,15 +145,11 @@ function palavras() {
       : L === 2 ? "A sentence with a gap, plus the word's meaning and the whole sentence translated. Type the word. A wrong word comes back later. 20 per set."
       : "A sentence with a gap and no hints at all, like on the exam. Type the word. 20 per set."}</p>
     <div class="chips">${PW_TYPES.map(([k, t]) => `<button class="chip ${o.type === k ? "on" : ""}" data-pwtype="${k}">${t} · ${WORDS.filter(w => pwUnitOk(w.u, w) && (k === "all" || (k === "verb" ? pwIsVerb(w) : w.pos === k && !pwIsVerb(w)))).length}</button>`).join("")}</div>
-    ${L > 1 ? `<p class="small muted">Only words you have already met on Level ${L - 1}: <b>${pwPool(L).length}</b>.</p>` : ""}
+    ${L > 1 ? `<p class="small muted">Only words you have already met on Difficulty ${L - 1}: <b>${pwPool(L).length}</b>.</p>` : ""}
     ${L === 1 && pwNew().length ? `<button class="btn ghost" data-pwgo="new">Only new words · ${pwNew().length} not seen yet</button>` : ""}
     ${pwPool(L).length ? `<button class="btn" data-pwgo>Start · ${Math.min(L === 1 ? 10 : 20, pwPool(L).length)} ${o.type === "verb" ? "verbs" : "words"}</button>`
-      : `<p class="small">No words here yet. Words show up on this level after you meet them on Level ${L - 1}.</p>`}
+      : `<p class="small">No words here yet. Words show up here after you meet them on Difficulty ${L - 1}.</p>`}
     <div class="exsec"><h2>Settings</h2>
-      <div class="row" style="gap:6px;flex-wrap:wrap">
-        <span class="small muted" style="align-self:center">Translation:</span>
-        <button class="chip ${o.lang === "en" ? "on" : ""}" data-pwlang="en">English</button>
-        <button class="chip ${o.lang === "ru" ? "on" : ""}" data-pwlang="ru">Русский</button></div>
       <div class="row" style="gap:6px;flex-wrap:wrap">
         <span class="small muted" style="align-self:center">“Português em Ação” 1–2 (café, plane, border):</span>
         <button class="chip ${o.p ? "on" : ""}" data-pwp="1">Include</button>
@@ -161,7 +158,7 @@ function palavras() {
         <span class="small muted" style="align-self:center">Countries, cities, nationalities, languages (${WORDS.filter(pwIsGeo).length} words):</span>
         <button class="chip ${o.geo ? "on" : ""}" data-pwgeo="1">Include</button>
         <button class="chip ${!o.geo ? "on" : ""}" data-pwgeo="0">Skip</button></div>
-      <button class="unitchip" data-go="units">${unitLabel()} · change</button></div>`;
+      <p class="small muted" style="margin:0">Translation language: change it in your profile (the circle at the top).</p></div>`;
 }
 
 function palq() {
@@ -208,7 +205,7 @@ function palq() {
 function pwResult() {
   const n = PW.total, r = PW.right;
   return `${topbar("palavras", "Words")}
-    <div class="exsec"><p class="eyebrow">Level ${PW.lvl} · done</p><div class="score">${r}<span style="font-size:24px"> / ${n}</span></div>
+    <div class="exsec"><p class="eyebrow">Difficulty ${PW.lvl} · done</p><div class="score">${r}<span style="font-size:24px"> / ${n}</span></div>
       <p>${r === n ? "Perfect!" : r >= n * 0.7 ? "Good. The missed words will come back first next time." : "The missed words will come back first next time."}</p>
       <div class="row"><button class="btn" data-pwgo="${PW.onlyNew ? "new" : ""}">Next set${PW.onlyNew ? " · new words" : ""}</button><button class="btn ghost" data-go="palstats">My words</button></div></div>`;
 }
@@ -261,7 +258,7 @@ function pwClick(t) {
 }
 
 // My words: progress per word
-const PW_FILTERS = [["all", "All"], ["hard", "Hard"], ["3", "Learned"], ["2", "Level 2 passed"], ["1", "Level 1 passed"], ["0", "Not yet"]];
+const PW_FILTERS = [["all", "All"], ["hard", "Hard"], ["3", "Learned"], ["2", "Difficulty 2 passed"], ["1", "Difficulty 1 passed"], ["0", "Not yet"]];
 function palstats() {
   const all = pwPool(1), f = S.pwStatF || "all", n = [0, 0, 0, 0];
   const info = all.map(w => { const s = pwRec(w.id), g = pwStage(w.id); n[g]++; return { w, s, g, bad: (s.w || 0), seen: !!(s.c || s.w || s.k) }; });
@@ -270,13 +267,13 @@ function palstats() {
   const list = info.filter(x => f === "all" || (f === "hard" ? hard(x) : x.g === +f))
     .sort((a, b) => f === "hard" ? b.bad - a.bad : (b.g - a.g) || (b.seen - a.seen) || (b.bad - a.bad));
   const dot = (s, g, L) => { const done = g >= L, half = !done && (s["s" + L] || 0) > 0;
-    return `<i class="pwdot ${done ? "on" : half ? "half" : ""}" title="Level ${L}"></i>`; };
+    return `<i class="pwdot ${done ? "on" : half ? "half" : ""}" title="Difficulty ${L}"></i>`; };
   const pct = k => (n[k] / Math.max(1, all.length) * 100).toFixed(1);
   return `${topbar("palavras", "Words")}
     <div><p class="eyebrow">Palavras · progress</p><h1>My words</h1>
       <p class="muted">${n[3]} of ${all.length} learned.</p></div>
     <div class="pwmeter" aria-hidden="true"><i class="g3" style="width:${pct(3)}%"></i><i class="g2" style="width:${pct(2)}%"></i><i class="g1" style="width:${pct(1)}%"></i></div>
-    <p class="small muted">Each dot is a level: Remember · Lingvist · Exam. A level is passed after <b>2 right answers in a row</b> (half dot = 1 so far). A mistake starts that level again. Passing a harder level counts the easier ones too. A word is <b>learned</b> when Level 3 is passed. “Hard” = 2+ mistakes and not learned yet.</p>
+    <p class="small muted">Each dot is a difficulty: Remember · Lingvist · Exam. A difficulty is passed after <b>2 right answers in a row</b> (half dot = 1 so far). A mistake starts it again. Passing a harder one counts the easier ones too. A word is <b>learned</b> when Difficulty 3 is passed. “Hard” = 2+ mistakes and not learned yet.</p>
     <div class="chips">${PW_FILTERS.map(([k, t]) => `<button class="chip ${f === k ? "on" : ""}" data-pwstat="${k}">${t} · ${cnt(k)}</button>`).join("")}</div>
     <div class="pwlist">${list.map(({ w, s, g, bad }) => `<div class="pwrow${g >= 3 ? " done" : ""}"><span class="pwdots">${dot(s, g, 1)}${dot(s, g, 2)}${dot(s, g, 3)}</span>
       <span class="pt">${pwLabel(w)}</span><span class="muted">${pwTr(w)}</span>${bad ? `<span class="pwbad">✗${bad}</span>` : ""}</div>`).join("") || `<p class="muted">No words here yet.</p>`}</div>`;
