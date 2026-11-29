@@ -17,9 +17,14 @@ const pwTypeOk = w => { const t = pwOpts().type; return t === "all" || (t === "v
 const pwLang = () => pwOpts().lang === "ru" ? "ru" : "en";
 const pwTr = w => w[pwLang()] || w.en;
 const pwSt = id => (S.words || {})[id] || {};
+// "Learn the words of Unit N" from a lesson page: only that unit until you go back to the Palavras screen
+let PW_UNIT = null;
+function pwStartUnit(u) { PW_UNIT = String(u); return pwStart(1); }
 function pwUnitOk(u, w) {
+  if (PW_UNIT) return String(u) === PW_UNIT && (!w || pwOpts().geo || !pwIsGeo(w));
   if (w && !pwOpts().geo && pwIsGeo(w)) return false;
-  if (/^P/.test(u)) return pwOpts().p;
+  // Português em Ação: P1–P2 belong to units 1–10, P3–P5 to units 11–20
+  if (/^P/.test(u)) return pwOpts().p && (typeof stage !== "function" || (stage() === 2) === (+u.slice(1) >= 3));
   return inUnits(+u);
 }
 function pwPool(lvl) {
@@ -124,9 +129,11 @@ function pwOptions(w) {
 }
 
 function palavras() {
+  PW_UNIT = null;
   const L = S.wordLvl || 1, o = pwOpts(), all = pwPool(1), learned = all.filter(pwLearned).length;
   const units = [...new Set(all.map(w => w.u))];
   return `${topbar("home", "Home")}
+    ${typeof stageSegs === "function" ? stageSegs() : ""}
     <div><p class="eyebrow">Palavras · words from the book</p><h1>Words</h1>
       <p class="muted">${all.length} words from ${unitLabel().toLowerCase()}${o.p ? " + Português em Ação (P)" : ""}. Learned: <b>${learned}</b>. <button class="linkbtn" data-go="palstats">My words →</button></p></div>
     <div class="segs" role="group" aria-label="Level">
