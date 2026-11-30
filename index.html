@@ -406,17 +406,17 @@ mark { background: var(--tram); color: #16203a; border-radius: 3px; padding: 0 2
 
 <div class="wrap" id="app"></div>
 <div class="gltip" id="gl" hidden></div>
-<script src="extras.js?v=0d96a4bef8"></script>
-<script src="translations.js?v=0d96a4bef8"></script>
-<script src="extras2.js?v=0d96a4bef8"></script>
-<script src="cards.js?v=0d96a4bef8"></script>
-<script src="formas.js?v=0d96a4bef8"></script>
-<script src="exame.js?v=0d96a4bef8"></script>
-<script src="rules.js?v=0d96a4bef8"></script>
-<script src="palavras_data.js?v=0d96a4bef8"></script>
-<script src="palavras.js?v=0d96a4bef8"></script>
-<script src="listen.js?v=0d96a4bef8"></script>
-<script src="stage2.js?v=0d96a4bef8"></script>
+<script src="extras.js?v=bd006a8523"></script>
+<script src="translations.js?v=bd006a8523"></script>
+<script src="extras2.js?v=bd006a8523"></script>
+<script src="cards.js?v=bd006a8523"></script>
+<script src="formas.js?v=bd006a8523"></script>
+<script src="exame.js?v=bd006a8523"></script>
+<script src="rules.js?v=bd006a8523"></script>
+<script src="palavras_data.js?v=bd006a8523"></script>
+<script src="palavras.js?v=bd006a8523"></script>
+<script src="listen.js?v=bd006a8523"></script>
+<script src="stage2.js?v=bd006a8523"></script>
 
 <script>
 /* ---------- content ---------- */
@@ -2731,6 +2731,7 @@ function home() {
   return `${topbar()}
     <div><p class="eyebrow">Passaporte para Português 1 · A1–A2</p><h1>Caderno de Português</h1></div>
     ${stageSegs()}
+    <button class="sbar" data-go="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>${T("Search lessons and grammar", "Поиск по урокам и грамматике")}</button>
     ${np.next ? `<button class="hrow hnext" data-go="chunk" data-lesson="${np.next.l.id}" data-chunk="${np.next.c.id}">${ic("lessons")}<span class="ht"><b>${T("Next", "Дальше")}: ${cTitle(np.next.c)}</b><span>${T("Unit", "Юнит")} ${np.next.l.num} · ${T(`${np.done} of ${np.total} lesson parts done`, `пройдено ${np.done} из ${np.total} частей`)}</span><span class="bar"><i style="width:${Math.round(np.done / np.total * 100)}%"></i></span></span><span class="hgo">›</span></button>`
       : `<button class="hrow hnext" data-go="lessons">${ic("lessons")}<span class="ht"><b>${T(`All ${np.total} lesson parts done`, `Все ${np.total} частей пройдены`)}</b><span>${T("Open Lições to repeat any part", "Откройте Lições, чтобы повторить")}</span></span><span class="hgo">›</span></button>`}
     <div class="hgrid">
@@ -2744,7 +2745,6 @@ function home() {
     </div>
     ${m ? `<button class="hrow hrev" data-go="review">${ic("review")}<span class="ht"><b>Review · ${m}</b><span>${T("Your mistakes. Right twice → cleared", "Ваши ошибки. Два раза верно → убрано")}</span></span><span class="hgo">›</span></button>` : ""}
     ${statusBlock()}
-    <button class="sbar" data-go="search"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>${T("Search lessons and grammar", "Поиск по урокам и грамматике")}</button>
 `;
 }
 
@@ -3683,7 +3683,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 <script>
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 // iPhone keeps the app alive in the background, so it may never reload: check for a new version when it comes back
-const BUILD = "0d96a4bef8";
+const BUILD = "bd006a8523";
 function checkUpdate() {
   if (document.hidden || !navigator.onLine) return;
   if (typeof view !== "undefined" && ["quiz", "palq", "exame"].includes(view.name)) return; // never in the middle of a set
