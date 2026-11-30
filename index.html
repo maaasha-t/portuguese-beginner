@@ -406,17 +406,17 @@ mark { background: var(--tram); color: #16203a; border-radius: 3px; padding: 0 2
 
 <div class="wrap" id="app"></div>
 <div class="gltip" id="gl" hidden></div>
-<script src="extras.js?v=bd006a8523"></script>
-<script src="translations.js?v=bd006a8523"></script>
-<script src="extras2.js?v=bd006a8523"></script>
-<script src="cards.js?v=bd006a8523"></script>
-<script src="formas.js?v=bd006a8523"></script>
-<script src="exame.js?v=bd006a8523"></script>
-<script src="rules.js?v=bd006a8523"></script>
-<script src="palavras_data.js?v=bd006a8523"></script>
-<script src="palavras.js?v=bd006a8523"></script>
-<script src="listen.js?v=bd006a8523"></script>
-<script src="stage2.js?v=bd006a8523"></script>
+<script src="extras.js?v=6b7ef0fc97"></script>
+<script src="translations.js?v=6b7ef0fc97"></script>
+<script src="extras2.js?v=6b7ef0fc97"></script>
+<script src="cards.js?v=6b7ef0fc97"></script>
+<script src="formas.js?v=6b7ef0fc97"></script>
+<script src="exame.js?v=6b7ef0fc97"></script>
+<script src="rules.js?v=6b7ef0fc97"></script>
+<script src="palavras_data.js?v=6b7ef0fc97"></script>
+<script src="palavras.js?v=6b7ef0fc97"></script>
+<script src="listen.js?v=6b7ef0fc97"></script>
+<script src="stage2.js?v=6b7ef0fc97"></script>
 
 <script>
 /* ---------- content ---------- */
@@ -2412,8 +2412,10 @@ let voice = null, voiceNote = "";
 function pickVoice() {
   if (!("speechSynthesis" in window)) { voiceNote = "No audio on this device"; return; }
   const vs = speechSynthesis.getVoices();
-  voice = vs.find(v => v.lang === "pt-PT" || v.lang === "pt_PT") || null;
-  if (voice) voiceNote = "Voice: " + voice.name + " (Portugal)";
+  // the voice picked in the profile (per device: voices differ between phone and computer)
+  let mine = null; try { mine = localStorage.getItem("caderno.voice"); } catch {}
+  voice = (mine && vs.find(v => v.voiceURI === mine || v.name === mine)) || vs.find(v => v.lang === "pt-PT" || v.lang === "pt_PT") || null;
+  if (voice) voiceNote = "Voice: " + voice.name + (/pt.PT/.test(voice.lang) ? " (Portugal)" : /pt/.test(voice.lang) ? " (Brasil)" : "");
   else if (vs.some(v => v.lang.startsWith("pt"))) { voice = vs.find(v => v.lang.startsWith("pt")); voiceNote = "Only a Brazilian voice found"; }
   else voiceNote = vs.length ? "No Portuguese voice installed" : "";
   const el = document.getElementById("voice"); if (el) el.textContent = voiceNote;
@@ -3275,6 +3277,16 @@ function langList() {
   // keep only languages the browser can name (a bare code like "aa" means it can't), plus the ones the app needs
   return LANG_CODES.map(c => [c, name(c)]).filter(([c, n], i, all) => (n !== c || ["ru", "en", "uk"].includes(c)) && all.findIndex(x => x[1] === n) === i).sort((a, b) => a[1].localeCompare(b[1], uiLang() === "ru" ? "ru" : "en"));
 }
+// Voice: every Portuguese voice this device has (on iPhone: Settings → Accessibility → Spoken Content → Voices → Portuguese)
+function voicePicker() {
+  const vs = speechSynthesis.getVoices().filter(v => /^pt/i.test(v.lang)).sort((a, b) => (/PT/.test(b.lang) - /PT/.test(a.lang)) || a.name.localeCompare(b.name));
+  const cur = voice ? voice.voiceURI : "";
+  return `<section class="exsec"><h2>${T("Voice", "Голос")}</h2>
+    ${vs.length ? `<select class="psel" data-pvoice>${vs.map(v => `<option value="${v.voiceURI.replace(/"/g, "&quot;")}" ${v.voiceURI === cur ? "selected" : ""}>${v.name} · ${/PT/.test(v.lang) ? "Portugal" : v.lang.replace(/^pt[-_]/, "")}</option>`).join("")}</select>
+      <button class="btn ghost" data-say="Olá! Bom dia. Como está? Eu chamo-me Joana e moro em Lisboa.">▶ ${T("Listen", "Послушать")}</button>` : `<p class="small" style="margin:0">${T("No Portuguese voice on this device.", "На этом устройстве нет португальского голоса.")}</p>`}
+    <p class="small muted" style="margin:0">${T("More voices: iPhone Settings → Accessibility → Spoken Content → Voices → Portuguese (Portugal). Download one, then reopen the app. Siri voices can't be used by web apps.", "Ещё голоса: Настройки iPhone → Универсальный доступ → Устный контент → Голоса → Португальский (Португалия). Скачайте голос и откройте приложение заново. Голоса Siri веб-приложениям недоступны.")}</p>
+  </section>`;
+}
 function profile() {
   if (view.pdraftFor !== "open") { view.pdraft = null; view.pdraftFor = "open"; }
   const p = S.profile || {}, first = !S.profile, d = view.pdraft || (view.pdraft = { ...p });
@@ -3288,6 +3300,7 @@ function profile() {
       <p class="small muted" style="margin:0">${T("Explanations, translations and words. Portuguese stays Portuguese.", "Объяснения, переводы и слова. Португальский остаётся португальским.")}</p></section>
     <button class="btn" data-psave ${d.native && d.lang ? "" : "disabled"}>${first ? "Start · Começar" : T("Save", "Сохранить")}</button>
     ${first ? `<button class="linkbtn" data-go="backup" style="align-self:flex-start">I already have progress on another device · restore it</button>` : ""}
+    ${first || !("speechSynthesis" in window) ? "" : voicePicker()}
     ${first ? "" : `<button class="hrow" data-go="backup">${ic("review")}<span class="ht"><b>${syncCfg().id ? T("✓ Sync on · backup", "✓ Синхронизация включена") : T("Sync phone ↔ computer", "Синхронизация телефон ↔ компьютер")}</b><span>${T("Progress, backup", "Прогресс и резервная копия")}</span></span><span class="hgo">›</span></button>`}`;
 }
 // Russian version of a part, if written: c.ru = { title, sub, explain, words: [ru per word], hint }
@@ -3471,6 +3484,7 @@ function checkTyped() {
   if (Q.near) { S.mistakes[q.id] = 1; keepForReview(q); save(); }
 }
 // profile dropdowns
+$app.addEventListener("change", e => { if (e.target.dataset && "pvoice" in e.target.dataset) { try { localStorage.setItem("caderno.voice", e.target.value); } catch {} pickVoice(); render(); return; } });
 $app.addEventListener("change", e => { const k = e.target.dataset && e.target.dataset.psel; if (!k) return; view.pdraft = view.pdraft || { ...(S.profile || {}) }; view.pdraft[k] = e.target.value; render(); });
 $app.addEventListener("input", e => { if (e.target.id === "wa" && Q) Q.typed = e.target.value; if (e.target.dataset && e.target.dataset.ex) exInput(e.target); });
 function exInput(el) {
@@ -3683,7 +3697,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 <script>
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 // iPhone keeps the app alive in the background, so it may never reload: check for a new version when it comes back
-const BUILD = "bd006a8523";
+const BUILD = "6b7ef0fc97";
 function checkUpdate() {
   if (document.hidden || !navigator.onLine) return;
   if (typeof view !== "undefined" && ["quiz", "palq", "exame"].includes(view.name)) return; // never in the middle of a set
