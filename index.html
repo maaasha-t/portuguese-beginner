@@ -227,6 +227,7 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .ht span { font-size: 13.5px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hgo { color: var(--muted); font-size: 22px; line-height: 1; }
 .hrev { border-color: var(--bad); }
+.psel { width: 100%; font: inherit; font-size: 16px; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); }
 .mebtn { width: 34px; height: 34px; border-radius: 50%; border: 1px solid var(--line); background: var(--accent-soft); color: var(--accent); font-weight: 800; font-size: 15px; display: inline-flex; align-items: center; justify-content: center; padding: 0; }
 .lvlbtn { display: flex; align-items: baseline; gap: 10px; width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--accent); border-radius: 12px; padding: 10px 14px; color: var(--fg); }
 .lvlbtn b { color: var(--accent); font-size: 16px; } .lvlbtn span { color: var(--muted); font-size: 14px; } .lvlbtn .chev { margin-left: auto; color: var(--accent); }
@@ -405,17 +406,17 @@ mark { background: var(--tram); color: #16203a; border-radius: 3px; padding: 0 2
 
 <div class="wrap" id="app"></div>
 <div class="gltip" id="gl" hidden></div>
-<script src="extras.js?v=49c7289d2d"></script>
-<script src="translations.js?v=49c7289d2d"></script>
-<script src="extras2.js?v=49c7289d2d"></script>
-<script src="cards.js?v=49c7289d2d"></script>
-<script src="formas.js?v=49c7289d2d"></script>
-<script src="exame.js?v=49c7289d2d"></script>
-<script src="rules.js?v=49c7289d2d"></script>
-<script src="palavras_data.js?v=49c7289d2d"></script>
-<script src="palavras.js?v=49c7289d2d"></script>
-<script src="listen.js?v=49c7289d2d"></script>
-<script src="stage2.js?v=49c7289d2d"></script>
+<script src="extras.js?v=0d96a4bef8"></script>
+<script src="translations.js?v=0d96a4bef8"></script>
+<script src="extras2.js?v=0d96a4bef8"></script>
+<script src="cards.js?v=0d96a4bef8"></script>
+<script src="formas.js?v=0d96a4bef8"></script>
+<script src="exame.js?v=0d96a4bef8"></script>
+<script src="rules.js?v=0d96a4bef8"></script>
+<script src="palavras_data.js?v=0d96a4bef8"></script>
+<script src="palavras.js?v=0d96a4bef8"></script>
+<script src="listen.js?v=0d96a4bef8"></script>
+<script src="stage2.js?v=0d96a4bef8"></script>
 
 <script>
 /* ---------- content ---------- */
@@ -3266,21 +3267,26 @@ function writeTask(l) {
   </section>`;
 }
 // Profile: where you're from, native language, study language. Asked once on the first start.
-const COUNTRIES = ["Russia", "Ukraine", "Belarus", "Kazakhstan", "Georgia", "Armenia", "Brazil", "United Kingdom", "United States", "India", "China", "Other"];
-const NATIVE = [["ru", "Русский / Russian"], ["uk", "Українська / Ukrainian"], ["en", "English"], ["es", "Español / Spanish"], ["other", "Other"]];
+// Native language: every ISO 639-1 language, names from the browser (Intl.DisplayNames), sorted alphabetically.
+const LANG_CODES = "ab aa af ak sq am ar an hy as av ae ay az bm ba eu be bn bi bs br bg my ca ch ce ny zh cv kw co cr hr cs da dv nl dz en eo et ee fo fj fi fr ff gl ka de el gn gu ht ha he hz hi ho hu ia id ie ga ig ik io is it iu ja jv kl kn kr ks kk km ki rw ky kv kg ko ku kj la lb lg li ln lo lt lu lv gv mk mg ms ml mt mi mr mh mn na nv nd ne ng nb nn no ii nr oc oj cu om or os pa pi fa pl ps pt qu rm rn ro ru sa sc sd se sm sg sr gd sn si sk sl so st es su sw ss sv ta te tg th ti bo tk tl tn to tr ts tt tw ty ug uk ur uz ve vi vo wa cy wo fy xh yi yo za zu".split(" ");
+function langList() {
+  let dn = null; try { dn = new Intl.DisplayNames([uiLang() === "ru" ? "ru" : "en"], { type: "language" }); } catch {}
+  const name = c => { try { const n = dn && dn.of(c); return n && n !== c ? n.charAt(0).toUpperCase() + n.slice(1) : c; } catch { return c; } };
+  // keep only languages the browser can name (a bare code like "aa" means it can't), plus the ones the app needs
+  return LANG_CODES.map(c => [c, name(c)]).filter(([c, n], i, all) => (n !== c || ["ru", "en", "uk"].includes(c)) && all.findIndex(x => x[1] === n) === i).sort((a, b) => a[1].localeCompare(b[1], uiLang() === "ru" ? "ru" : "en"));
+}
 function profile() {
   if (view.pdraftFor !== "open") { view.pdraft = null; view.pdraftFor = "open"; }
   const p = S.profile || {}, first = !S.profile, d = view.pdraft || (view.pdraft = { ...p });
-  const chip = (k, v, label) => `<button class="chip ${d[k] === v ? "on" : ""}" data-pset="${k}" data-pval="${v}">${label}</button>`;
+  const sel = (k, opts) => `<select class="psel" data-psel="${k}"><option value="">${T("Choose…", "Выберите…")}</option>${opts.map(([v, l]) => `<option value="${v}" ${d[k] === v ? "selected" : ""}>${l}</option>`).join("")}</select>`;
   return `${first ? `<div class="topbar"><span></span><span class="tright"><span class="voice" id="voice">${voiceNote}</span></span></div>` : topbar("home", "Home")}
     <div><p class="eyebrow">${first ? "Welcome · Bem-vindo" : T("My profile", "Мой профиль")}</p><h1>${first ? "Caderno de Português" : T("Profile", "Профиль")}</h1>
-      ${first ? `<p class="muted">Three quick questions. You can change them later in the circle at the top right.</p>` : ""}</div>
-    <section class="exsec"><h2>${T("Where are you from?", "Откуда вы?")}</h2><div class="chips">${COUNTRIES.map(c => chip("country", c, c)).join("")}</div></section>
-    <section class="exsec"><h2>${T("Your native language", "Ваш родной язык")}</h2><div class="chips">${NATIVE.map(([v, l]) => chip("native", v, l)).join("")}</div>
+      ${first ? `<p class="muted">Two quick questions. You can change them later in the circle at the top right.</p>` : ""}</div>
+    <section class="exsec"><h2>${T("Your native language", "Ваш родной язык")}</h2>${sel("native", langList())}
       <p class="small muted" style="margin:0">${T("Russian speakers get extra tips where Russian misleads.", "Русскоговорящим показываем подсказки там, где русский сбивает.")}</p></section>
-    <section class="exsec"><h2>${T("Study in", "Заниматься на")}</h2><div class="chips">${chip("lang", "en", "English")}${chip("lang", "ru", "Русский")}</div>
+    <section class="exsec"><h2>${T("Study in", "Заниматься на")}</h2>${sel("lang", [["en", "English"], ["ru", "Русский"]])}
       <p class="small muted" style="margin:0">${T("Explanations, translations and words. Portuguese stays Portuguese.", "Объяснения, переводы и слова. Португальский остаётся португальским.")}</p></section>
-    <button class="btn" data-psave ${d.country && d.native && d.lang ? "" : "disabled"}>${first ? "Start · Começar" : T("Save", "Сохранить")}</button>
+    <button class="btn" data-psave ${d.native && d.lang ? "" : "disabled"}>${first ? "Start · Começar" : T("Save", "Сохранить")}</button>
     ${first ? `<button class="linkbtn" data-go="backup" style="align-self:flex-start">I already have progress on another device · restore it</button>` : ""}
     ${first ? "" : `<button class="hrow" data-go="backup">${ic("review")}<span class="ht"><b>${syncCfg().id ? T("✓ Sync on · backup", "✓ Синхронизация включена") : T("Sync phone ↔ computer", "Синхронизация телефон ↔ компьютер")}</b><span>${T("Progress, backup", "Прогресс и резервная копия")}</span></span><span class="hgo">›</span></button>`}`;
 }
@@ -3464,6 +3470,8 @@ function checkTyped() {
   pick(r === "bad" ? 1 : 0);
   if (Q.near) { S.mistakes[q.id] = 1; keepForReview(q); save(); }
 }
+// profile dropdowns
+$app.addEventListener("change", e => { const k = e.target.dataset && e.target.dataset.psel; if (!k) return; view.pdraft = view.pdraft || { ...(S.profile || {}) }; view.pdraft[k] = e.target.value; render(); });
 $app.addEventListener("input", e => { if (e.target.id === "wa" && Q) Q.typed = e.target.value; if (e.target.dataset && e.target.dataset.ex) exInput(e.target); });
 function exInput(el) {
   const [si, ii] = el.dataset.ex.split(".").map(Number), E = S.exam; if (!E || E.graded) return;
@@ -3509,8 +3517,7 @@ $app.addEventListener("click", e => {
     return startQuiz(Q.title + " · retry", shuffle(missed), Q.back, null);
   }
   if (t.dataset.unit) { const n = +t.dataset.unit; setUnits(inUnits(n) ? curUnits().filter(x => x !== n) : [...curUnits(), n]); save(); return render(); }
-  if (t.dataset.pset) { view.pdraft = view.pdraft || { ...(S.profile || {}) }; view.pdraft[t.dataset.pset] = t.dataset.pval; return render(); }
-  if (t.hasAttribute("data-psave")) { const d = view.pdraft || {}; if (!(d.country && d.native && d.lang)) return; S.profile = { ...d }; view.pdraft = null;
+  if (t.hasAttribute("data-psave")) { const d = view.pdraft || {}; if (!(d.native && d.lang)) return; S.profile = { native: d.native, lang: d.lang }; view.pdraft = null;
     S.wordOpts = Object.assign({}, S.wordOpts || {}, { lang: d.lang });
     // a fresh phone with no progress must stay "older" than the synced copy, so restoring doesn't overwrite real settings
     const ts0 = S.ts, empty = !Object.keys(S.done || {}).length && !(S.log || []).length;
@@ -3676,7 +3683,7 @@ document.addEventListener("visibilitychange", () => { if (document.visibilitySta
 <script>
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js");
 // iPhone keeps the app alive in the background, so it may never reload: check for a new version when it comes back
-const BUILD = "49c7289d2d";
+const BUILD = "0d96a4bef8";
 function checkUpdate() {
   if (document.hidden || !navigator.onLine) return;
   if (typeof view !== "undefined" && ["quiz", "palq", "exame"].includes(view.name)) return; // never in the middle of a set
